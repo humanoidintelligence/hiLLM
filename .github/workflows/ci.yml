@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "ruff>=0.5"
+      # Rules are in pyproject.toml ([tool.ruff]).
+      - run: ruff check .
+
+  test:
+    name: test (py${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13"]
+        os: [ubuntu-latest]
+        include:
+          # setup-python has no 3.9 build on ubuntu-latest; run 3.9 on 24.04.
+          - {python: "3.9", os: ubuntu-24.04}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: python -m pip install --upgrade pip && pip install -e ".[dev]"
+      - run: python -m pytest -q -rs
+      - name: Load each example once
+        run: |
+          hillm --config-dir examples/configs serve pyrua-lean-coder-4b-local --dry-run
+          python examples/tool_call.py --help > /dev/null

@@ -1,0 +1,26 @@
+# A host-specific override of a built-in entry, loaded with --config-dir:
+#
+#   hillm --config-dir examples/configs serve pyrua-lean-coder-4b-local --dry-run
+#
+# Copy it next to your weights and edit. Same schema as src/hillm/configs/ (docs/registry.md).
+# The built-in pyrua-lean-coder-4b serves a 65536-token context with vLLM's default memory share;
+# this copy caps the context at 32768 and the memory share at 0.85 for a 24 GB card. A host-only
+# value such as the local weight path goes on the command line (--model-path) or in your own copy.
+name: pyrua-lean-coder-4b-local
+family: pyrua-lean
+description: "PyRUA-Lean Coder v0.1-4B on one 24 GB GPU (shorter context)."
+upstream: https://github.com/DAGroup-PKU/PyRUA-Lean
+recipe: pyrua_lean
+output: tool_call
+modality: vision
+weights:
+  hf: DAGroup-PKU/PyRUA-Lean-Coder-v0.1-4B
+  status: released
+  size_gb: 9
+vllm:
+  tool_call_parser: qwen3_coder
+  enable_auto_tool_choice: true
+  reasoning_parser: qwen3
+  max_model_len: 32768
+  gpu_memory_utilization: 0.85
+  dtype: bfloat16

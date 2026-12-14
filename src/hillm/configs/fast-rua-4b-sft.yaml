@@ -1,0 +1,43 @@
+# Fast-RUA checkpoint: fast-rua-4b-sft
+# Sources (github.com/roboterax/Fast-RUA @ ccdde76):
+#   weights repo ids ........ README.md "Model Checkpoints" table (:65-72)
+#   parser / reasoning / thinking / dtype / max-model-len / image limit / generation config
+#                             serving/serve_vllm.sh:94-111 (also serving/serve_dflash.py:86-104)
+#   tensor parallel ......... serving/serve_vllm.sh (TP = number of visible GPUs, default 2) for 27B/35B;
+#                             1 for 4B/9B is hiLLM's choice (upstream serve script targets 27B only)
+#   recipe .................. hiAgent src/hiagent/agents/fast_rua (AgentSpec name="fast_rua")
+name: fast-rua-4b-sft
+family: fast-rua
+description: "Fast-RUA on Qwen3.5-4B. Concise SFT + 50:50 VQA co-training."
+upstream: https://github.com/roboterax/Fast-RUA
+recipe: fast_rua
+output: tool_call   # python(code) / finish(status, summary) as OpenAI tool calls
+modality: vision    # robot.look images arrive as base64 JPEG image_url parts
+weights:
+  hf: Haodong082399/Fast-RUA-4B-SFT
+  modelscope: haodong123/Fast-RUA-4B-SFT
+  status: released
+  size_gb: 9   # approximate bf16 safetensors size
+thinking: false     # serve_vllm.sh ENABLE_THINKING=false; trained on non-thinking concise turns
+vllm:
+  tool_call_parser: qwen3_xml
+  enable_auto_tool_choice: true
+  reasoning_parser: qwen3
+  max_model_len: 65536
+  tensor_parallel_size: 1
+  gpu_memory_utilization: 0.85
+  dtype: bfloat16
+  limit_mm_per_prompt: {image: 100}
+  extra_args:
+    - --skip-mm-profiling
+    - --generation-config
+    - vllm
+    - --override-generation-config
+    - '{"max_new_tokens": 8192, "temperature": 0.0, "top_p": 1.0}'
+notes: >-
+  Upstream defaults to DFlash2 speculative decoding (SPEC_METHOD=dflash) with an external draft
+  model (Qwen3.8-27B-DFlash2, path supplied by the user; source repo not named upstream for 27B).
+  This entry is the SPEC_METHOD=none variant; add the speculative flags from serving/serve_vllm.sh
+  after `--` to enable DFlash. Server-side default sampling is greedy as in serve_vllm.sh; the
+  harness sends temperature 1.0 / top_p 0.95 for sim eval and 0.35 / 0.9 on the real FR3
+  (serving/README.md). Requests should also carry chat_template_kwargs.enable_thinking=false.

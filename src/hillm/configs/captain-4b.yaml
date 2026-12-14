@@ -1,0 +1,49 @@
+# CaPtain checkpoint: captain-4b
+# Sources (github.com/waltstephen/CaPtain @ a6b799b; its harness submodule is
+# github.com/waltstephen/CaPtain-Harness @ de38d6d):
+#   weights repo id ......... README.md:42 (YijiaFan/CaPtain-4B; CaPtain-4B-SFT is the pre-RL checkpoint)
+#   base / license .......... README.md:31, THIRD_PARTY_LICENSES.md:9 (Qwen3.5-4B, Apache-2.0)
+#   serving engine .......... README.md:109 (`services/serve_policy.sh YijiaFan/CaPtain-4B 8600`, vLLM 0.29;
+#                             that script lives in the harness submodule)
+#   parser / reasoning / dtype / image limit / context
+#                             rl/scripts/policies.sh:17-21 (rollout servers: --reasoning-parser qwen3
+#                             --enable-auto-tool-choice --tool-call-parser qwen3_xml --dtype bfloat16
+#                             --limit-mm-per-prompt '{"image":12}' --enable-prefix-caching, MAXLEN 81920)
+#   context used in training  rl/README.md:243 (65,536-token window, <= 12 images, thinking on)
+#   thinking ................ rl/configs/captain-4b.json:139 ("enable_thinking": "on")
+#   tool surface ............ THIRD_PARTY_LICENSES.md:15, rl/reward.py:181 (Codex-CLI code-mode request:
+#                             exec_command / write_stdin tool calls)
+#   request template ........ harness src/captain_harness/react/prompts/captain.request.json (a captured
+#                             Codex-CLI code-mode Responses request), translated to /chat/completions by
+#                             harness src/captain_harness/react/chat_llm.py (ChatCompletionsClient)
+#   recipe .................. none in hiAgent yet: no agent sends that request template
+# RL-only flags (--weight-transfer-config, --worker-extension-cls, --served-model-name rl-policy) are not
+# serving flags and are left out.
+name: captain-4b
+family: captain
+description: "CaPtain-4B: Qwen3.5-4B after SFT + RL with a simulator critic on LIBERO; drives a Codex-CLI-style shell harness."
+upstream: https://github.com/waltstephen/CaPtain
+recipe: null
+output: tool_call   # exec_command / write_stdin as OpenAI tool calls
+modality: vision    # <= 12 images per request
+weights:
+  hf: YijiaFan/CaPtain-4B
+  status: released
+  size_gb: 9   # approximate bf16 safetensors size (Qwen3.5-4B)
+thinking: true      # trained and evaluated with thinking on
+vllm:
+  tool_call_parser: qwen3_xml
+  enable_auto_tool_choice: true
+  reasoning_parser: qwen3
+  max_model_len: 65536   # training window; rollout servers ran 81920
+  tensor_parallel_size: 1
+  dtype: bfloat16
+  limit_mm_per_prompt: {image: 12}
+  extra_args:
+    - --enable-prefix-caching
+notes: >-
+  No hiAgent recipe drives this checkpoint yet: it was trained on a captured Codex-CLI code-mode
+  request (system prompt + exec_command/write_stdin tool schemas, kept verbatim upstream), which is the
+  CaPtain-Harness client's job. The harness also needs SAM 3 and Molmo2-8B perception services; those are
+  not this endpoint. Upstream evaluates with vLLM 0.29. CaPtain-4B-SFT (YijiaFan/CaPtain-4B-SFT) is the
+  pre-RL checkpoint and serves with the same flags via --model-path.

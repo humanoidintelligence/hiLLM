@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hillm"
+version = "0.0.1"
+description = "A unified LLM serving layer for robot agents."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "Apache-2.0" }
+authors = [
+    { name = "Peng Li" },
+    { name = "Yifei Zhang" },
+    { name = "Xipeng Qiu" },
+]
+keywords = ["llm", "robot", "serving", "vllm", "openai", "tool-calling", "agent"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "pydantic>=2.0",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+# Serving backends are heavy and installed on the serving host, not pulled by default.
+serve = ["vllm>=0.6"]
+# SGLang, the second engine (`hillm serve NAME --engine sglang`); install it in its own env.
+serve-sglang = ["sglang>=1.0"]
+dev = ["pytest>=7", "ruff>=0.5"]
+
+[project.urls]
+Homepage = "https://github.com/humanoidintelligence/hiLLM"
+Repository = "https://github.com/humanoidintelligence/hiLLM"
+
+[project.scripts]
+hillm = "hillm.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+hillm = ["configs/*.yaml", "templates/*.jinja"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+extend-exclude = ["scratch", "references"]
+
+[tool.ruff.lint]
+# Errors only (pyflakes, syntax, warnings); the style rules are not enforced yet.
+select = ["E4", "E7", "E9", "F", "W"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = ["references", ".git", "*.egg-info", "build", "dist", ".venv", "scratch"]

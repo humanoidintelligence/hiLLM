@@ -1,0 +1,4 @@
+# The sdist also carries examples/: a config to load with --config-dir and a client script.
+# The wheel stays src/hillm only (with its built-in configs and chat templates).
+graft examples
+global-exclude *.py[cod] __pycache__

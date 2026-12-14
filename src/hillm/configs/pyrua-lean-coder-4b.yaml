@@ -1,0 +1,45 @@
+# PyRUA-Lean Coder v0.1-4B
+# Sources (github.com/DAGroup-PKU/PyRUA-Lean @ 9df418c):
+#   weights repo id ......... README.md:85, docs/models/coder.md:3
+#   tool parser / reasoning / context length
+#                             docs/models/coder.md:28-31 (upstream example is SGLang:
+#                             --tool-call-parser qwen3_coder --reasoning-parser qwen3 --context-length 65536);
+#                             vLLM has parsers of the same names, mapped one-to-one here
+#   sampling / tool_choice .. docs/models/coder.md:36-49 (client side: temperature 1.0, top_p 0.95,
+#                             top_k 20, tool_choice required, max_tokens 8192)
+#   sglang block ............ docs/models/coder.md:28-30 verbatim (upstream's own serve command);
+#                             flag names checked against sglang 1.0.0 server args
+#   recipe .................. hiAgent src/hiagent/agents/pyrua_lean (AgentSpec name="pyrua_lean")
+name: pyrua-lean-coder-4b
+family: pyrua-lean
+description: "PyRUA-Lean Coder v0.1-4B: Qwen3.5-4B trained with GRPO as the PyRUA-Lean cell planner."
+upstream: https://github.com/DAGroup-PKU/PyRUA-Lean
+recipe: pyrua_lean
+output: tool_call   # code cells as OpenAI tool calls (qwen3_coder XML format inside the model)
+modality: vision    # images are sent as image_url data URIs (src/pyrualean/openai_runtime.py:23)
+weights:
+  hf: DAGroup-PKU/PyRUA-Lean-Coder-v0.1-4B
+  modelscope: null
+  status: released
+  size_gb: 9
+thinking: null      # upstream does not set enable_thinking; leave the chat template default
+vllm:
+  tool_call_parser: qwen3_coder
+  enable_auto_tool_choice: true
+  reasoning_parser: qwen3
+  max_model_len: 65536
+  tensor_parallel_size: 1
+  dtype: bfloat16
+sglang:             # upstream serves this checkpoint on SGLang (docs/models/coder.md:28-30)
+  tool_call_parser: qwen3_coder
+  reasoning_parser: qwen3
+  context_length: 65536
+  tp_size: 1
+  dtype: bfloat16
+  extra_args:
+    - --constrained-json-disable-any-whitespace
+notes: >-
+  Upstream documents SGLang only; the sglang block is its serve command and the vLLM flags are the
+  direct equivalents. --constrained-json-disable-any-whitespace has no vLLM counterpart, so it is kept
+  on SGLang and dropped on vLLM. Clients should send tool_choice=required, temperature 1.0, top_p 0.95, top_k 20 (extra_body) as in the paper eval.
+  No ModelScope mirror is named upstream.

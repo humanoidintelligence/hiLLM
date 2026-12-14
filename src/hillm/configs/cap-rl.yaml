@@ -1,0 +1,38 @@
+# CaP-RL (CaP-X)
+# Sources (github.com/capgym/cap-x @ 53e9966):
+#   method .................. README.md:29, docs/rl-training.md:1-3 (GRPO post-training via verl)
+#   base model .............. docs/rl-training.md:58,92; scripts/train_franka_grpo.sh:13
+#                             (MODEL_PATH default Qwen/Qwen2.5-Coder-7B-Instruct)
+#   checkpoints ............. docs/rl-training.md:52-122: one checkpoint per task (cube lift, cube
+#                             stack, spill wipe), produced locally by `verl.model_merger merge`.
+#                             No released weights or HF repo named upstream.
+#   serving flags ........... capx/serving/vllm_server.py:12-49 (dtype bfloat16, TP 1,
+#                             gpu_memory_utilization 0.9, no tool parser, no chat template)
+#   output contract ......... capx/utils/launch_utils.py:174-175 and capx/llm/client.py:529 (one
+#                             ```python fenced block in message content; no OpenAI tool calls)
+#   modality ................ Qwen2.5-Coder-7B-Instruct is text-only; CaP-X sends images only to
+#                             vision models (capx/envs/trial.py:265-310)
+#   recipe .................. hiAgent src/hiagent/agents/cap_x (AgentSpec name="cap_x")
+name: cap-rl
+family: cap-rl
+description: "CaP-RL: Qwen2.5-Coder-7B-Instruct post-trained with GRPO on CaP-Gym tasks (one checkpoint per task)."
+upstream: https://github.com/capgym/cap-x
+recipe: cap_x
+output: code        # python code in a fenced block in the message content
+modality: text
+weights:
+  hf: null
+  status: unreleased
+  size_gb: 15   # approximate bf16 size for a 7B model
+vllm:
+  tensor_parallel_size: 1
+  gpu_memory_utilization: 0.9
+  dtype: bfloat16
+notes: >-
+  Upstream releases training code, not weights (2026-12-14). Train/merge a checkpoint per
+  docs/rl-training.md and serve it with `hillm serve cap-rl --model-path <hf_checkpoint dir>`;
+  use --served-model-name to tell per-task checkpoints apart. No tool parser: CaP-X parses the
+  code block from content. hiAgent's cap_x recipe uses a python tool call instead, so pairing
+  this checkpoint with cap_x needs a content-code fallback on the hiAgent side (or retraining).
+  Not to be confused with CaPtain-4B (github.com/waltstephen/CaPtain), a separate Qwen3.5-4B model
+  that reports CaP-RL as a baseline.

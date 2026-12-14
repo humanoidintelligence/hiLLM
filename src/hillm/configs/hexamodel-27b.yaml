@@ -1,0 +1,38 @@
+# HexaModel-27B (HexaShell)
+# Sources (github.com/HexaFuture/HexaShell @ b47d309):
+#   model / weights ......... README.md:224-242 (#training): Qwen3.8-27B SFT on 10,698 HexaShell
+#                             trajectories (+ GRPO per the figure caption :23-24). "The weights and
+#                             the training data are not part of this repository." No HF repo named.
+#   tool contract ........... hexashell/runtime/episode.py:41,49 (tools "python"(code) and "finish");
+#                             hexashell/runtime/llm.py:117-127 (tool_choice "auto", reasoning_effort,
+#                             streaming /chat/completions)
+#   images .................. config/benches.yml images_max 90 / images_low 60 (picture window)
+#   thinking ................ config/benches.yml reasoning_effort: high
+#   tool parser / reasoning parser / context: NOT stated upstream (only commercial endpoints are
+#                             documented). qwen3_xml + qwen3 are inferred from the Qwen3.8-27B base.
+#   recipe .................. hiAgent src/hiagent/agents/hexashell (AgentSpec name="hexashell")
+name: hexamodel-27b
+family: hexamodel
+description: "HexaModel-27B: Qwen3.8-27B fine-tuned (SFT + GRPO) on HexaShell trajectories from RoboDojo, RoboCasa365 and RoboTwin 2.0."
+upstream: https://github.com/HexaFuture/HexaShell
+recipe: hexashell
+output: tool_call   # one python(code) cell per turn, finish(...) to end, as OpenAI tool calls
+modality: vision
+weights:
+  hf: null
+  status: unreleased
+  size_gb: 54
+thinking: true      # HexaShell runs reasoning_effort "high"
+vllm:
+  tool_call_parser: qwen3_xml   # inferred, see header
+  enable_auto_tool_choice: true
+  reasoning_parser: qwen3       # inferred, see header
+  tensor_parallel_size: 2       # hiLLM default for 27B; upstream does not state one
+  dtype: bfloat16
+  limit_mm_per_prompt: {image: 90}   # HexaShell keeps up to 90 pictures in the history
+notes: >-
+  Weights not released upstream (2026-12-14). Serve local weights with
+  `hillm serve hexamodel-27b --model-path /path/to/HexaModel-27B`; set hf here once a repo is
+  published. max_model_len is left to the checkpoint default because upstream does not give a
+  context length; pass --max-model-len on small GPUs. HexaShell sends reasoning_effort, which
+  vLLM ignores for Qwen templates; thinking is controlled by enable_thinking.

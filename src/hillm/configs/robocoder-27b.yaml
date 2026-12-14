@@ -1,0 +1,44 @@
+# RoboCoder-27B (RoboHarness)
+# Sources (github.com/BinceQu/RoboHarness @ 4700aed):
+#   weights repo id ......... README.md:7,19,125-127,142 (https://huggingface.co/BinceQu/robocoder-27b)
+#   base model .............. README.md:76 (co-training starts from Qwen3.8-27B)
+#   context window .......... configs/robocoder-27b_*.json "context_window": 262144;
+#                             eval/robodojo_arx/profile.example.json (context_window 262144,
+#                             request_max_output_tokens 32000)
+#   thinking ................ eval/*/pi_agent/launch.py write_config: reasoning=True,
+#                             thinkingFormat "qwen-chat-template", defaultThinkingLevel "high"
+#                             (thinking on, toggled through the Qwen chat template)
+#   modality / tools ........ same write_config: input ["text","image"]; Pi agent tools
+#                             read,bash,grep,find,ls over api "openai-completions"
+#   sampling ................ eval/robodojo_arx/profile.example.json model_binding.sampling
+#                             (temperature 1.0, top_p 0.95, top_k 20; also the checkpoint's
+#                             generation_config.json, which vLLM applies by default)
+#   tool parser / reasoning parser: NOT stated upstream (the repo only asks for "an
+#                             OpenAI-compatible endpoint"). qwen3_xml + qwen3 are inferred from the
+#                             Qwen3.8-27B base, matching Fast-RUA's serve_vllm.sh on the same base.
+#   recipe .................. hiAgent src/hiagent/agents/roboharness (AgentSpec name="roboharness")
+name: robocoder-27b
+family: robocoder
+description: "RoboCoder-27B: Qwen3.8-27B co-trained with the RoboHarness workspace harness across five robot/harness splits."
+upstream: https://github.com/BinceQu/RoboHarness
+recipe: roboharness
+output: tool_call   # bash / read / grep / find / ls (+ python via bash) as OpenAI tool calls
+modality: vision    # observation images arrive as image_url parts
+weights:
+  hf: BinceQu/robocoder-27b
+  status: released
+  size_gb: 54   # approximate bf16 safetensors size for a 27B model
+thinking: true      # Pi runs it with thinking level "high" through the chat template
+vllm:
+  tool_call_parser: qwen3_xml   # inferred, see header
+  enable_auto_tool_choice: true
+  reasoning_parser: qwen3       # inferred, see header
+  max_model_len: 262144         # upstream context_window; lower with --max-model-len on small GPUs
+  tensor_parallel_size: 2       # hiLLM default; upstream does not state a serving TP
+  dtype: bfloat16
+notes: >-
+  27B bf16 weights are ~54 GB, so TP=2 needs two 40/80 GB-class GPUs; on 24 GB cards use
+  --tensor-parallel-size 4 and a smaller --max-model-len. RoboHarness pairs it with an optional
+  summary endpoint (Qwen3.8-Flash-Next-FP8) for 256K compaction; that endpoint is not this entry.
+  The parser choice is an inference and should be checked against the checkpoint's chat template
+  once the weights are on a serving host.

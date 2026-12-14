@@ -1,0 +1,52 @@
+# SenseNova-RoboRSI-27B
+# Sources (github.com/OpenSenseNova/SenseNova-RoboRSI @ b2e6dcb):
+#   weights repo id ......... README.md:13, docs/sensenova-roborsi-27b.md:136,156-162
+#   vllm serve flags ........ docs/sensenova-roborsi-27b.md:166-185 (vLLM 0.21.0, 4x GPU, BF16):
+#                             --tensor-parallel-size 4 --max-model-len 262144 --generation-config auto
+#                             --chat-template $MODEL_DIR/chat_template.jinja --reasoning-parser qwen3
+#                             --enable-auto-tool-choice --tool-call-parser qwen3_coder
+#                             --structured-outputs-config '{"backend":"xgrammar","disable_any_whitespace":true}'
+#                             --enable-prefix-caching --mamba-cache-mode align
+#   chat template ........... ships in the checkpoint as chat_template.jinja, which vLLM loads by default
+#                             from a local dir or HF repo; no hiLLM template is needed
+#   thinking ................ upstream example sends chat_template_kwargs {"reasoning_effort": "medium"}
+#                             per request (docs/sensenova-roborsi-27b.md:203); it is not a server flag,
+#                             so it is left to the client
+#   base model .............. Qwen3.8-27B (docs/sensenova-roborsi-27b.md:26,87)
+#   recipe .................. hiAgent src/hiagent/agents/roborsi (discover-first MCP tool-call loop)
+name: sensenova-roborsi-27b
+family: sensenova-roborsi
+description: "SenseNova-RoboRSI-27B: Qwen3.8-27B VLM refined with the RoboRSI Harness; reviews VLA proposals and writes code via tool calls."
+upstream: https://github.com/OpenSenseNova/SenseNova-RoboRSI
+recipe: roborsi
+output: tool_call   # structured OpenAI tool calls (qwen3_coder parser on the server)
+modality: vision
+weights:
+  hf: sensenova/SenseNova-RoboRSI-27B
+  modelscope: null
+  status: released
+  size_gb: 56       # approx. 27B params x BF16
+thinking: null      # client sends reasoning_effort per request; keep template default
+vllm:
+  tool_call_parser: qwen3_coder
+  enable_auto_tool_choice: true
+  reasoning_parser: qwen3
+  chat_template: null   # checkpoint's own chat_template.jinja
+  max_model_len: 262144
+  tensor_parallel_size: 4
+  dtype: bfloat16
+  extra_args:
+    - --generation-config
+    - auto
+    - --structured-outputs-config
+    - '{"backend":"xgrammar","disable_any_whitespace":true}'
+    - --enable-prefix-caching
+    - --mamba-cache-mode
+    - align
+notes: >-
+  Upstream reference deployment is 4 BF16 GPUs (TP=4, 262144 context) on vLLM 0.21.0. On smaller
+  hosts lower --max-model-len and/or TP from the CLI. A 27B BF16 model does not fit a single 24 GB
+  card; a GGUF build (sensenova/SenseNova-RoboRSI-27B-GGUF) exists for llama.cpp, outside hiLLM.
+  --mamba-cache-mode is a vLLM 0.21-era flag; drop it via a local config if your vLLM rejects it.
+  No ModelScope mirror is named upstream. The earlier Preview checkpoint
+  (sensenova/sensenova-roborsi-27b-preview) uses the same flags but is not registered here.

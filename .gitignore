@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+
+# External reference checkouts (not committed)
+references/
+
+# Local secrets / env
+.env
+
+# Local run outputs (never committed)
+scratch/_local/
+
+# Docs site build artifacts
+docs/_site/
+docs/vendor/
+.github/docs-site/_site/
+.github/docs-site/vendor/
+.github/docs-site/.bundle/
+
+# Claude Code: only the dev rules and the leader's subagents are tracked
+.claude/*
+!.claude/rules/
+!.claude/agents/
+
+# Weights / caches / logs (never in repo)
+weights/
+logs/
+outputs/
+MUJOCO_LOG.TXT
+scratch/logos/preview.png

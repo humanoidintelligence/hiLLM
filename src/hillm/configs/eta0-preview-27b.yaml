@@ -1,0 +1,72 @@
+# ETA0-preview-27B (ETA0 System executor, JSON action protocol)
+# Sources (github.com/OpenMOSS/OpenETA @ 0c85066):
+#   weights repo id ......... deploy/serve_vllm.py:24, README.md (weights table), docs/serving.md:9
+#   vllm flags .............. deploy/serve_vllm.py:122-193 build_vllm_command:
+#                             --dtype bfloat16 --max-num-seqs N --max-num-batched-tokens 8192
+#                             --no-enable-prefix-caching --limit-mm-per-prompt '{"image":96,"video":0}'
+#                             --mm-processor-kwargs '{"max_pixels":262144}' --reasoning-parser qwen3
+#                             --generation-config vllm --chat-template-content-format string
+#                             --mm-processor-cache-gb 0
+#                             No --tool-call-parser / --enable-auto-tool-choice: the harness sends no
+#                             OpenAI `tools` (eta0/run.py:354 tools=None) and parses one JSON action
+#                             from message content (eta0/harness.py:66 parse_action, :414-421).
+#   TP / context ............ deploy/serve_vllm.py:62-120 choose_profile: TP auto from GPU count/VRAM,
+#                             context 262144 at >=120 GB effective VRAM, 131072 at >=60 GB, else 65536
+#   thinking ................ per request from the harness: chat_template_kwargs
+#                             {"enable_thinking": true, "preserve_thinking": true} (eta0/run.py:411-421);
+#                             not a server default here
+#   chat template ........... checkpoint's own (docs/serving.md:12: Qwen3_5ForConditionalGeneration
+#                             architecture "with the bundled chat template")
+#   recipe .................. `eta0`: new hiAgent ETA0 System recipe (hiAgent session, 2026-12-14),
+#                             separate from `openeta` (stage-2 MCP harness); it picks the action parser
+#                             from `output` (json_action here)
+name: eta0-preview-27b
+family: eta0
+description: "ETA0-preview-27B: OpenETA ETA0 System embodied executor (Qwen3.8-27B base); emits one JSON action per turn."
+upstream: https://github.com/OpenMOSS/OpenETA
+recipe: eta0
+output: json_action   # one JSON object in message content, e.g. {"stage": ..., "observation_id": ...}
+modality: vision
+weights:
+  hf: OpenMOSS-Team/ETA0-preview-27B
+  modelscope: null
+  status: released
+  size_gb: 56       # approx. 27B params x BF16
+thinking: null      # harness toggles enable_thinking per request
+vllm:
+  tool_call_parser: null
+  enable_auto_tool_choice: false
+  reasoning_parser: qwen3
+  chat_template: null
+  max_model_len: 131072   # upstream picks 65536/131072/262144 by VRAM; 131072 = 2x 48 GB or 1x 80 GB
+  tensor_parallel_size: 2
+  gpu_memory_utilization: 0.8
+  dtype: bfloat16
+  limit_mm_per_prompt:
+    image: 96
+    video: 0
+  extra_args:
+    - --max-num-seqs
+    - "2"
+    - --max-num-batched-tokens
+    - "8192"
+    - --no-enable-prefix-caching
+    - --mm-processor-kwargs
+    - '{"max_pixels":262144}'
+    - --generation-config
+    - vllm
+    - --chat-template-content-format
+    - string
+    - --mm-processor-cache-gb
+    - "0"
+notes: >-
+  hiLLM only exposes the endpoint; the ETA0 harness (visual queries bbox/mark_point,
+  check_task_completion, rejected-action feedback, context compaction, skill cards) is the client's
+  job. Serve with --served-model-name eta0-27b to match upstream's default client.json
+  (deploy/serve_vllm.py:26) if you drive it with OpenETA's own runner. Upstream also supports DFlash2
+  speculative decoding (draft OpenMOSS-Team/ETA0-preview-27B-DFlash2) via
+  --speculative-config '{"method":"dflash","model":...,"num_speculative_tokens":7}' --block-size 128;
+  pass that after `--` if your vLLM build supports method dflash. Upstream's 512x512 red-image canary
+  and client.json writer are not reproduced; use `hillm check`. TP=2 / 131072 is a mid-size default;
+  on one 32 GB card upstream suggests --quantization fp8 --max-model-len 65536 --max-num-seqs 1
+  (docs/serving.md:59). Needs a vLLM with Qwen3_5ForConditionalGeneration support.
