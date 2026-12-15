@@ -5,10 +5,13 @@
 ## 安装
 
 ```bash
-pip install -e .            # 只装注册表 + CLI（不需要 GPU）
-pip install -e '.[serve]'          # 在 serving 机器上加装 vLLM
-pip install -e '.[serve-sglang]'   # 或装 SGLang，给有 SGLang 参数的条目用
+pip install hillm                    # 只装注册表 + CLI（不需要 GPU）
+pip install 'hillm[serve]'           # 在 serving 机器上加装 vLLM
+pip install 'hillm[serve-sglang]'    # 或装 SGLang，给有 SGLang 参数的条目用
 ```
+
+要改 hiLLM 本身时用源码安装：克隆仓库后 `pip install -e '.[dev]'`（见
+[CONTRIBUTING](https://github.com/humanoidintelligence/hiLLM/blob/main/CONTRIBUTING.md)）。
 
 vLLM 依赖重、自带固定版本的 torch，建议在 GPU 机器上单独建环境装。`hillm list`、`hillm show`、
 `hillm serve --dry-run` 不装 vLLM 也能用。

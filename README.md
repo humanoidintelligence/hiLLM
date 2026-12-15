@@ -6,7 +6,7 @@
 
 [OpenMOSS Group](https://openmoss.ai) / [Shanghai Innovation Institute](https://www.sii.edu.cn/) / [Fudan University](https://www.fudan.edu.cn/en/)
 
-**English** | [简体中文](./README.zh-CN.md) · **Docs:** [Models](docs/models/README.md) · [Getting started](docs/getting_started.md) · [Architecture](docs/architecture.md) · [Registry format](docs/registry.md) · [API reference](docs/api.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+**English** | [简体中文](./README.zh-CN.md) · **Docs:** [Models](docs/models/README.md) · [Getting started](docs/getting_started.md) · [Architecture](docs/architecture.md) · [Registry format](docs/registry.md) · [API reference](docs/api.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [PyPI](https://pypi.org/project/hillm/)
 
 **Companions:** [hiRobot](https://github.com/humanoidintelligence/hiRobot) · [hiWBC](https://github.com/humanoidintelligence/hiWBC) · [hiVLA](https://github.com/humanoidintelligence/hiVLA) · [hiTool](https://github.com/humanoidintelligence/hiTool) · [hiAgent](https://github.com/humanoidintelligence/hiAgent) · [hiUI](https://github.com/humanoidintelligence/hiUI)
 
@@ -140,15 +140,15 @@ hiLLM/
 ## Quick start
 
 ```bash
-git clone https://github.com/humanoidintelligence/hiLLM.git && cd hiLLM
-pip install -e .                             # registry + CLI, no GPU needed
+pip install hillm                            # registry + CLI, no GPU needed
+# from source: git clone https://github.com/humanoidintelligence/hiLLM.git && cd hiLLM && pip install -e .
 hillm list                                   # registered checkpoints
 hillm serve pyrua-lean-coder-4b --dry-run    # print the vllm serve command
 ```
 
-On a GPU host, install vLLM in its own environment (`pip install -e '.[serve]'`),
+On a GPU host, install vLLM in its own environment (`pip install 'hillm[serve]'`),
 then start the endpoint and send it one request. For SGLang, install
-`pip install -e '.[serve-sglang]'` in a separate environment and add `--engine sglang`;
+`pip install 'hillm[serve-sglang]'` in a separate environment and add `--engine sglang`;
 `hillm list` shows which entries have SGLang flags.
 
 ```bash

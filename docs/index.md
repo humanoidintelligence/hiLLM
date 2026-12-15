@@ -1,6 +1,6 @@
 # hiLLM: A Unified LLM Serving Layer for Robot Agents
 
-**English** | [简体中文](./index.zh-CN.md) · [GitHub](https://github.com/humanoidintelligence/hiLLM) · [Changelog](../CHANGELOG.md)
+**English** | [简体中文](./index.zh-CN.md) · [GitHub](https://github.com/humanoidintelligence/hiLLM) · [Changelog](../CHANGELOG.md) · [PyPI](https://pypi.org/project/hillm/)
 
 hiLLM serves robot LLM agents: models that take a robot observation and return code or
 tool calls instead of numeric action chunks. Each checkpoint gets one registry entry with

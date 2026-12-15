@@ -5,10 +5,13 @@
 ## Install
 
 ```bash
-pip install -e .            # registry + CLI only (no GPU needed)
-pip install -e '.[serve]'          # add vLLM on the serving host
-pip install -e '.[serve-sglang]'   # or SGLang, for entries that have SGLang flags
+pip install hillm                    # registry + CLI only (no GPU needed)
+pip install 'hillm[serve]'           # add vLLM on the serving host
+pip install 'hillm[serve-sglang]'    # or SGLang, for entries that have SGLang flags
 ```
+
+To work on hiLLM itself, install from source instead: clone the repository and run
+`pip install -e '.[dev]'` (see [CONTRIBUTING](https://github.com/humanoidintelligence/hiLLM/blob/main/CONTRIBUTING.md)).
 
 vLLM and SGLang are heavy and pin their own torch, so install each in its own
 environment on the GPU host. `hillm list`, `hillm show`, and `hillm serve --dry-run`

@@ -6,7 +6,7 @@
 
 [OpenMOSS](https://openmoss.ai) / [上海创智学院](https://www.sii.edu.cn/) / [复旦大学](https://www.fudan.edu.cn/)
 
-[English](./README.md) | **简体中文** · **文档：** [模型](docs/models/README.zh-CN.md) · [入门](docs/getting_started.zh-CN.md) · [架构](docs/architecture.zh-CN.md) · [注册表格式](docs/registry.zh-CN.md) · [API 参考](docs/api.zh-CN.md) · [更新日志](CHANGELOG.zh-CN.md) · [贡献指南](CONTRIBUTING.md)
+[English](./README.md) | **简体中文** · **文档：** [模型](docs/models/README.zh-CN.md) · [入门](docs/getting_started.zh-CN.md) · [架构](docs/architecture.zh-CN.md) · [注册表格式](docs/registry.zh-CN.md) · [API 参考](docs/api.zh-CN.md) · [更新日志](CHANGELOG.zh-CN.md) · [贡献指南](CONTRIBUTING.md) · [PyPI](https://pypi.org/project/hillm/)
 
 **配套项目：** [hiRobot](https://github.com/humanoidintelligence/hiRobot) · [hiWBC](https://github.com/humanoidintelligence/hiWBC) · [hiVLA](https://github.com/humanoidintelligence/hiVLA) · [hiTool](https://github.com/humanoidintelligence/hiTool) · [hiAgent](https://github.com/humanoidintelligence/hiAgent) · [hiUI](https://github.com/humanoidintelligence/hiUI)
 
@@ -125,14 +125,14 @@ hiLLM/
 ## 快速开始
 
 ```bash
-git clone https://github.com/humanoidintelligence/hiLLM.git && cd hiLLM
-pip install -e .                             # 注册表 + CLI，不需要 GPU
+pip install hillm                            # 注册表 + CLI，不需要 GPU
+# 源码安装：git clone https://github.com/humanoidintelligence/hiLLM.git && cd hiLLM && pip install -e .
 hillm list                                   # 已注册的 checkpoint
 hillm serve pyrua-lean-coder-4b --dry-run    # 打印 vllm serve 命令
 ```
 
-在 GPU 机器上，把 vLLM 装进单独的环境（`pip install -e '.[serve]'`），然后启动端点、发一次请求。
-用 SGLang 时，在另一个环境里装 `pip install -e '.[serve-sglang]'` 并加 `--engine sglang`；
+在 GPU 机器上，把 vLLM 装进单独的环境（`pip install 'hillm[serve]'`），然后启动端点、发一次请求。
+用 SGLang 时，在另一个环境里装 `pip install 'hillm[serve-sglang]'` 并加 `--engine sglang`；
 `hillm list` 会列出哪些条目有 SGLang 参数。
 
 ```bash

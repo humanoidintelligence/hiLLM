@@ -1,6 +1,6 @@
 # hiLLM：面向机器人 Agent 的统一 LLM 服务层
 
-[English](./index.md) | **简体中文** · [GitHub](https://github.com/humanoidintelligence/hiLLM) · [更新日志](../CHANGELOG.zh-CN.md)
+[English](./index.md) | **简体中文** · [GitHub](https://github.com/humanoidintelligence/hiLLM) · [更新日志](../CHANGELOG.zh-CN.md) · [PyPI](https://pypi.org/project/hillm/)
 
 hiLLM 为机器人 LLM agent 提供 serving：这类模型输入机器人观测，输出代码或工具调用，而不是
 数值动作块。每个 checkpoint 在注册表里有一项，记录它的 serving 参数（tool-call parser、chat template、
